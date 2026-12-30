@@ -1,0 +1,9 @@
+# JWTs are verified inside each function with auth.getUser() (works with asymmetric signing keys).
+[functions.analyze-meal]
+verify_jwt = false
+[functions.sync-subscription]
+verify_jwt = false
+[functions.delete-account]
+verify_jwt = false
+[functions.revenuecat-webhook]
+verify_jwt = false

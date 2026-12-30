@@ -1,0 +1,12 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { font-family: 'Tajawal', sans-serif; background-color: #f3f4f6; -webkit-tap-highlight-color: transparent; }
+header { padding-top: calc(1rem + env(safe-area-inset-top)); }
+nav { padding-bottom: calc(0.5rem + env(safe-area-inset-bottom)) !important; }
+#toastContainer { top: calc(5rem + env(safe-area-inset-top)); }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.progress-ring__circle { transition: stroke-dashoffset .6s cubic-bezier(.4,0,.2,1), stroke .3s ease; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.tab-view { animation: fadeIn .25s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }

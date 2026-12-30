@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>توازن - رفيقك الصحي</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="text-slate-800 flex justify-center min-h-screen bg-slate-100">
+<div class="app-shell w-full max-w-md bg-slate-50 min-h-screen shadow-2xl relative flex flex-col overflow-x-hidden pb-24">
+
+
+<header class="bg-white/90 backdrop-blur-md sticky top-0 z-30 px-5 py-4 border-b border-slate-100 flex justify-between items-center">
+<div class="flex items-center gap-2.5">
+<div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-emerald-400 flex items-center justify-center text-white shadow-md shadow-emerald-200">
+<i class="ph-fill ph-leaf text-2xl"></i>
+</div>
+<div>
+<h1 class="font-extrabold text-xl text-slate-800 leading-tight" data-i18n="توازن">توازن</h1>
+<p class="text-xs text-slate-500 font-medium" id="currentDateText">اليوم</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1.5 rounded-full border border-amber-200 transition" data-action="openSubscriptionModal" type="button">
+<span id="subHeaderBadge">الاشتراك</span>
+</button>
+<button class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold px-3 py-1.5 rounded-full border border-emerald-200 transition" data-action="toggleAppLanguage" id="langToggleBtn" type="button">
+                    EN
+                </button>
+</div>
+</header>
+<div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-sm pointer-events-none flex flex-col gap-2" id="toastContainer"></div>
+<main class="flex-1 p-4 space-y-5">
+<section class="tab-view space-y-5" id="view-home">
+<div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+<div class="flex justify-between items-center mb-3">
+<h2 class="font-bold text-slate-700 text-base" data-i18n="ملخص السعرات اليومي">ملخص السعرات اليومي</h2>
+<button class="text-xs text-emerald-600 font-bold hover:underline flex items-center gap-1" data-action="switchTab" data-arg="stats" type="button"> <span data-i18n="تعديل الهدف">تعديل الهدف</span> <i class="ph ph-pencil-simple"></i>
+</button>
+</div>
+<div class="flex items-center justify-between my-2">
+<div class="text-center flex-1">
+<div class="text-xs text-slate-400 font-medium mb-1" data-i18n="المأكول">المأكول</div>
+<div class="font-extrabold text-lg text-slate-800" id="dashEaten">0</div>
+<div class="text-[11px] text-slate-400" data-i18n="سعرة">سعرة</div>
+</div>
+<div class="relative w-40 h-40 flex items-center justify-center">
+<svg class="w-full h-full" viewbox="0 0 120 120">
+<circle class="text-slate-100" cx="60" cy="60" fill="transparent" r="50" stroke="currentColor" stroke-width="10"></circle>
+<circle class="progress-ring__circle text-emerald-500" cx="60" cy="60" fill="transparent" id="calorieRing" r="50" stroke="currentColor" stroke-dasharray="314.16" stroke-dashoffset="314.16" stroke-linecap="round" stroke-width="10"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+<span class="text-xs text-slate-400 font-medium" id="remainingLabel">المتبقي</span>
+<span class="text-2xl font-extrabold text-slate-800 tracking-tight" id="dashRemaining">2000</span>
+<span class="text-[11px] text-emerald-600 font-bold" id="dashGoalText">الهدف: 2000</span>
+</div>
+</div>
+<div class="text-center flex-1">
+<div class="text-xs text-slate-400 font-medium mb-1" data-i18n="المحروق">المحروق</div>
+<div class="font-extrabold text-lg text-orange-500" id="dashBurned">0</div>
+<div class="text-[11px] text-slate-400" data-i18n="سعرة">سعرة</div>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-3 pt-4 mt-2 border-t border-slate-100">
+<div class="bg-slate-50 p-2.5 rounded-2xl">
+<div class="flex justify-between text-xs font-bold mb-1.5">
+<span class="text-slate-600" data-i18n="بروتين">بروتين</span>
+<span class="text-emerald-600"><span id="macroProtein">0</span>/<span id="goalProtein">150</span>g</span>
+</div>
+<div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+<div class="bg-emerald-500 h-1.5 rounded-full transition-all duration-500" id="barProtein" style="width: 0%"></div>
+</div>
+</div>
+<div class="bg-slate-50 p-2.5 rounded-2xl">
+<div class="flex justify-between text-xs font-bold mb-1.5">
+<span class="text-slate-600" data-i18n="كارب">كارب</span>
+<span class="text-blue-600"><span id="macroCarbs">0</span>/<span id="goalCarbs">200</span>g</span>
+</div>
+<div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+<div class="bg-blue-500 h-1.5 rounded-full transition-all duration-500" id="barCarbs" style="width: 0%"></div>
+</div>
+</div>
+<div class="bg-slate-50 p-2.5 rounded-2xl">
+<div class="flex justify-between text-xs font-bold mb-1.5">
+<span class="text-slate-600" data-i18n="دهون">دهون</span>
+<span class="text-amber-600"><span id="macroFat">0</span>/<span id="goalFat">65</span>g</span>
+</div>
+<div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+<div class="bg-amber-500 h-1.5 rounded-full transition-all duration-500" id="barFat" style="width: 0%"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+<div class="flex justify-between items-start mb-3">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center">
+<i class="ph-fill ph-footprints text-2xl"></i>
+</div>
+<div>
+<h3 class="font-bold text-slate-800 text-base" data-i18n="خطوات اليوم">خطوات اليوم</h3>
+<p class="text-xs text-slate-500"> <span data-i18n="حرق تلقائي:">حرق تلقائي:</span> <span class="font-bold text-orange-500" id="stepsCalories">0</span> <span data-i18n="سعرة">سعرة</span> </p>
+</div>
+</div>
+<div class="text-left">
+<span class="text-xl font-extrabold text-slate-800" id="stepsCount">0</span>
+<span class="text-xs text-slate-400 block">/ <span id="stepsGoalDisplay">8000</span> <span data-i18n="خطوة">خطوة</span> </span>
+</div>
+</div>
+<div class="w-full bg-slate-100 rounded-full h-3 mb-4 overflow-hidden">
+<div class="bg-gradient-to-l from-orange-500 to-amber-400 h-3 rounded-full transition-all duration-500" id="stepsProgressBar" style="width: 0%"></div>
+</div>
+<div class="flex items-center justify-between text-xs text-slate-600 mb-3">
+<span> <span data-i18n="المشي:">المشي:</span> <strong class="text-slate-800" id="walkedSteps">0</strong></span>
+<span> <span data-i18n="المتبقي:">المتبقي:</span> <strong class="text-slate-800" id="remainingSteps">8,000</strong></span>
+<span> <span data-i18n="الإنجاز:">الإنجاز:</span> <strong class="text-slate-800" id="stepsPercent">0%</strong></span>
+</div>
+<p id="stepsStatus" class="text-xs text-slate-500 text-center" aria-live="polite"></p>
+<button type="button" data-action="enableSteps" id="stepsEnableBtn" class="hidden mt-2 w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs" data-i18n="تفعيل / ربط عداد الخطوات">تفعيل / ربط عداد الخطوات</button>
+</div>
+<div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+<div class="flex justify-between items-center mb-3">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-500 flex items-center justify-center">
+<i class="ph-fill ph-drop text-xl"></i>
+</div>
+<div>
+<h3 class="font-bold text-slate-800 text-sm" data-i18n="شرب الماء">شرب الماء</h3>
+<p class="text-xs text-slate-400" data-i18n="اضغط على الأكواب للتسجيل (250 مل/كوب)">اضغط على الأكواب للتسجيل (250 مل/كوب)</p>
+</div>
+</div>
+<span class="text-sm font-extrabold text-sky-600"><span id="waterLiters">0.0</span> <span data-i18n="/ 2.0 لتر">/ 2.0 لتر</span> </span>
+</div>
+<div class="grid grid-cols-8 gap-2 pt-1" id="waterCupsGrid"></div>
+</div>
+<div class="bg-white rounded-3xl p-5 shadow-sm border border-amber-200/80 flex items-center justify-between gap-3" id="subscriptionCard">
+<div>
+<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800" data-i18n="باقة توازن" id="subCardBadge">باقة توازن</span>
+<h3 class="font-extrabold text-base text-slate-800 mt-1" data-i18n="اشتراك التطبيق" id="subCardTitle">اشتراك التطبيق</h3>
+<p class="text-xs text-slate-500 mt-0.5" id="subCardStatus">غير مفعل حالياً</p>
+</div>
+<button class="py-2.5 px-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition shrink-0" data-action="openSubscriptionModal" data-i18n="إدارة الاشتراك" id="subCardBtn" type="button">
+                        إدارة الاشتراك
+                    </button>
+</div>
+</section>
+<section class="tab-view hidden space-y-5" id="view-meals">
+<div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-4">
+<div class="flex justify-between items-center">
+<h2 class="font-extrabold text-lg text-slate-800" data-i18n="قاعدة الأكل وحاسبة الميزان">قاعدة الأكل وحاسبة الميزان</h2>
+<button class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl transition" data-action="toggleCustomFoodForm" data-i18n="+ وجبة مخصصة" type="button">
+                            + وجبة مخصصة
+                        </button>
+</div>
+<div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-3" id="aiMealScanCard">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2.5">
+<div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+<i class="ph-fill ph-camera text-xl"></i>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h3 class="font-extrabold text-sm text-slate-800" data-i18n="تصوير الوجبة وحساب السعرات">تصوير الوجبة وحساب السعرات</h3>
+<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800" data-i18n="اشتراك">اشتراك</span>
+</div>
+<p class="text-xs text-slate-400" data-i18n="صوّر وجبتك لتقدير السعرات والماكروز بالذكاء الاصطناعي">صوّر وجبتك لتقدير السعرات والماكروز بالذكاء الاصطناعي</p>
+</div>
+</div>
+<span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200" id="aiScanQuotaBadge">3 تجارب</span>
+</div>
+<input accept="image/*" class="hidden" data-action="handleMealPhotoSelected" id="mealPhotoInput" type="file"/>
+<div class="flex gap-2">
+<button class="flex-1 py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5" data-action="triggerMealPhotoPicker" type="button">
+<i class="ph-bold ph-image text-base"></i>
+ <span data-i18n="اختيار / تصوير وجبة">اختيار / تصوير وجبة</span> 
+</button>
+<button class="py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-bold text-xs rounded-xl transition" data-action="analyzeMealImage" data-i18n="تحليل" disabled="" id="analyzeMealBtn" type="button">
+            تحليل
+        </button>
+</div>
+<div class="hidden space-y-2" id="mealPreviewBox">
+<img alt="Meal preview" class="w-full h-44 object-cover rounded-2xl border border-slate-200" id="mealPreviewImg" src=""/>
+</div>
+<p class="hidden text-xs font-semibold text-slate-600 text-center" id="mealAiStatus"></p>
+<div class="hidden bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5" id="mealAiResultBox">
+<div class="flex justify-between items-center">
+<h4 class="font-extrabold text-sm text-slate-800" id="aiMealTitle"></h4>
+<span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-600 text-white" id="aiMealCals"></span>
+</div>
+<div class="grid grid-cols-3 gap-2 text-center text-xs bg-white p-2 rounded-xl border border-emerald-100">
+<div><span class="text-slate-400 block text-[10px]" data-i18n="بروتين">بروتين</span><strong class="text-slate-700" id="aiMealProt">0g</strong></div>
+<div><span class="text-slate-400 block text-[10px]" data-i18n="كارب">كارب</span><strong class="text-slate-700" id="aiMealCarb">0g</strong></div>
+<div><span class="text-slate-400 block text-[10px]" data-i18n="دهون">دهون</span><strong class="text-slate-700" id="aiMealFat">0g</strong></div>
+</div>
+<p class="text-xs text-slate-600" id="aiMealNotes"></p>
+<button class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition" data-action="addAiMealToLog" data-i18n="إضافة الوجبة إلى سجل اليوم" type="button">
+            إضافة الوجبة إلى سجل اليوم
+        </button>
+</div>
+<div class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3 text-center space-y-2" id="aiPaywallBox">
+<p class="text-xs font-bold text-amber-900" data-i18n="انتهت المحاولات المجانية لتصوير الوجبات">انتهت المحاولات المجانية لتصوير الوجبات</p>
+<button class="w-full py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl transition" data-action="openSubscriptionModal" data-i18n="عرض تفاصيل الاشتراك" type="button">
+            عرض تفاصيل الاشتراك
+        </button>
+</div>
+<p class="text-[10px] text-slate-400" data-i18n="النتائج تقديرية وليست نصيحة طبية. راجعها قبل الإضافة.">النتائج تقديرية وليست نصيحة طبية. راجعها قبل الإضافة.</p></div>
+<div class="hidden bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3" id="customFoodForm">
+<h4 class="font-bold text-sm text-slate-700" data-i18n="إضافة وجبة سريعة يدوياً">إضافة وجبة سريعة يدوياً</h4>
+<div class="grid grid-cols-2 gap-2.5">
+<input class="col-span-2 px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500" data-i18n-ph="اسم الوجبة (مثلاً: ساندوتش)" id="custName" placeholder="اسم الوجبة (مثلاً: ساندوتش)" type="text"/>
+<select class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-emerald-500" id="custCategory">
+<option data-i18n="فطور" value="فطور">فطور</option>
+<option data-i18n="غداء" value="غداء">غداء</option>
+<option data-i18n="عشاء" value="عشاء">عشاء</option>
+<option data-i18n="سناك" value="سناك">سناك</option>
+</select>
+<input class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500" data-i18n-ph="السعرات الكلية" id="custCals" min="0" placeholder="السعرات الكلية" type="number"/>
+<input class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500" data-i18n-ph="بروتين (جرام)" id="custProt" min="0" placeholder="بروتين (جرام)" type="number"/>
+<input class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500" data-i18n-ph="كارب (جرام)" id="custCarb" min="0" placeholder="كارب (جرام)" type="number"/><input class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500" data-i18n-ph="دهون (جرام)" id="custFat" min="0" placeholder="دهون (جرام)" type="number"/>
+</div>
+<button class="w-full py-2.5 bg-emerald-600 text-white font-bold text-sm rounded-xl hover:bg-emerald-700 transition" data-action="addCustomMealDirectly" data-i18n="إضافة لسجل اليوم" type="button">
+                            إضافة لسجل اليوم
+                        </button>
+</div>
+<div class="relative">
+<i class="ph ph-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
+<input class="w-full pr-10 pl-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm focus:outline-none focus:border-emerald-500 focus:bg-white transition" data-action="filterFoodList" data-i18n-ph="ابحث عن: كبسة، صدر دجاج، تمر، شوفان، بيض..." id="foodSearchInput" placeholder="ابحث عن: كبسة، صدر دجاج، تمر، شوفان، بيض..." type="text"/>
+</div>
+<div class="max-h-56 overflow-y-auto space-y-2 pr-1" id="foodDatabaseList"></div>
+<div class="hidden bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 space-y-3 transition-all" id="scaleCalculatorCard">
+<div class="flex justify-between items-start">
+<div>
+<span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md" data-i18n="حاسبة الميزان الدقيقة">حاسبة الميزان الدقيقة</span>
+<h4 class="font-extrabold text-base text-slate-800 mt-1" id="selectedFoodName"></h4>
+</div>
+<button class="text-slate-400 hover:text-slate-600 p-1" data-action="closeScaleCalculator" type="button">
+<i class="ph-bold ph-x text-lg"></i>
+</button>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="الوزن على الميزان (جرام)">الوزن على الميزان (جرام)</label>
+<div class="relative">
+<input class="w-full px-3 py-2.5 bg-white border border-emerald-300 rounded-xl font-extrabold text-slate-800 text-base focus:outline-none" data-action="recalculateScaleMacros" id="foodGramsInput" max="2000" min="1" type="number" value="100"/>
+<span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400" data-i18n="جم">جم</span>
+</div>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="تصنيف الوجبة">تصنيف الوجبة</label>
+<select class="w-full px-3 py-2.5 bg-white border border-emerald-300 rounded-xl font-bold text-slate-700 text-sm focus:outline-none h-[46px]" id="mealCategorySelect">
+<option data-i18n="فطور" value="فطور">فطور</option>
+<option data-i18n="غداء" selected="" value="غداء">غداء</option>
+<option data-i18n="عشاء" value="عشاء">عشاء</option>
+<option data-i18n="سناك" value="سناك">سناك</option>
+</select>
+</div>
+</div>
+<div class="flex gap-1.5">
+<button class="flex-1 py-1 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-emerald-700 hover:bg-emerald-100" data-action="setQuickGrams" data-arg="50" type="button">50g</button>
+<button class="flex-1 py-1 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-emerald-700 hover:bg-emerald-100" data-action="setQuickGrams" data-arg="100" type="button">100g</button>
+<button class="flex-1 py-1 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-emerald-700 hover:bg-emerald-100" data-action="setQuickGrams" data-arg="150" type="button">150g</button>
+<button class="flex-1 py-1 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-emerald-700 hover:bg-emerald-100" data-action="setQuickGrams" data-arg="200" type="button">200g</button>
+<button class="flex-1 py-1 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-emerald-700 hover:bg-emerald-100" data-action="setQuickGrams" data-arg="250" type="button">250g</button>
+</div>
+<div class="bg-white rounded-xl p-3 flex justify-around text-center border border-emerald-100">
+<div>
+<div class="text-[11px] text-slate-400" data-i18n="السعرات">السعرات</div>
+<div class="font-extrabold text-emerald-600 text-base" id="calcCals">0</div>
+</div>
+<div class="border-r border-slate-100"></div>
+<div>
+<div class="text-[11px] text-slate-400" data-i18n="بروتين">بروتين</div>
+<div class="font-bold text-slate-700 text-sm"><span id="calcProt">0</span>g</div>
+</div>
+<div class="border-r border-slate-100"></div>
+<div>
+<div class="text-[11px] text-slate-400" data-i18n="كارب">كارب</div>
+<div class="font-bold text-slate-700 text-sm"><span id="calcCarb">0</span>g</div>
+</div>
+<div class="border-r border-slate-100"></div>
+<div>
+<div class="text-[11px] text-slate-400" data-i18n="دهون">دهون</div>
+<div class="font-bold text-slate-700 text-sm"><span id="calcFat">0</span>g</div>
+</div>
+</div>
+<button class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-2" data-action="confirmAddFoodFromScale" type="button">
+<i class="ph-bold ph-check-circle text-lg"></i> <span data-i18n="إضافة الوجبة ليومي">إضافة الوجبة ليومي</span> </button>
+</div>
+</div>
+<div class="space-y-3">
+<h3 class="font-extrabold text-slate-700 text-base px-1" data-i18n="سجل وجبات اليوم">سجل وجبات اليوم</h3>
+<div class="space-y-3" id="loggedMealsContainer"></div>
+</div>
+</section>
+<section class="tab-view hidden space-y-5" id="view-activity">
+<div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-4">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center">
+<i class="ph-fill ph-fire text-2xl"></i>
+</div>
+<div>
+<h2 class="font-extrabold text-lg text-slate-800" data-i18n="تسجيل تمرين رياضي">تسجيل تمرين رياضي</h2>
+<p class="text-xs text-slate-500" data-i18n="اختر التمرين والمدة لحساب السعرات المحروقة">اختر التمرين والمدة لحساب السعرات المحروقة</p>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2.5" id="workoutTypesGrid">
+<button class="workout-btn active-workout p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-right transition flex items-center gap-2.5" data-action="selectWorkoutType" data-arg="مشي سريع" type="button">
+<i class="ph-fill ph-person-simple-walk text-2xl text-emerald-600"></i>
+<div>
+<div class="font-bold text-sm text-slate-800" data-i18n="مشي سريع">مشي سريع</div>
+<div class="text-[11px] text-slate-500" data-i18n-rate="~5.5">~5.5 سعرة/دقيقة</div>
+</div>
+</button>
+<button class="workout-btn p-3 rounded-2xl border border-slate-200 bg-white text-right transition flex items-center gap-2.5" data-action="selectWorkoutType" data-arg="بيلاتس / إطالة" type="button">
+<i class="ph-fill ph-person-simple-tai-chi text-2xl text-purple-500"></i>
+<div>
+<div class="font-bold text-sm text-slate-800" data-i18n="بيلاتس">بيلاتس</div>
+<div class="text-[11px] text-slate-500" data-i18n-rate="~4.0">~4.0 سعرة/دقيقة</div>
+</div>
+</button>
+<button class="workout-btn p-3 rounded-2xl border border-slate-200 bg-white text-right transition flex items-center gap-2.5" data-action="selectWorkoutType" data-arg="نط الحبل" type="button">
+<i class="ph-fill ph-lightning text-2xl text-amber-500"></i>
+<div>
+<div class="font-bold text-sm text-slate-800" data-i18n="نط الحبل">نط الحبل</div>
+<div class="text-[11px] text-slate-500" data-i18n-rate="~11.5">~11.5 سعرة/دقيقة</div>
+</div>
+</button>
+<button class="workout-btn p-3 rounded-2xl border border-slate-200 bg-white text-right transition flex items-center gap-2.5" data-action="selectWorkoutType" data-arg="تمارين مقاومة" type="button">
+<i class="ph-fill ph-barbell text-2xl text-blue-500"></i>
+<div>
+<div class="font-bold text-sm text-slate-800" data-i18n="مقاومة / حديد">مقاومة / حديد</div>
+<div class="text-[11px] text-slate-500" data-i18n-rate="~6.5">~6.5 سعرة/دقيقة</div>
+</div>
+</button>
+<button class="workout-btn col-span-2 p-3 rounded-2xl border border-slate-200 bg-white text-right transition flex items-center gap-2.5" data-action="selectWorkoutType" data-arg="جري / كارديو" type="button">
+<i class="ph-fill ph-person-simple-run text-2xl text-orange-500"></i>
+<div>
+<div class="font-bold text-sm text-slate-800" data-i18n="جري / كارديو منزلي">جري / كارديو منزلي</div>
+<div class="text-[11px] text-slate-500" data-i18n-rate="~10.0">~10.0 سعرة/دقيقة</div>
+</div>
+</button>
+</div>
+<div class="bg-slate-50 p-4 rounded-2xl space-y-3">
+<div class="flex justify-between items-center">
+<label class="text-sm font-bold text-slate-700" data-i18n="مدة التمرين (بالدقائق)">مدة التمرين (بالدقائق)</label>
+<span class="text-sm font-extrabold text-orange-600"><span id="workoutEstCals">165</span> <span data-i18n="سعرة محروقة">سعرة محروقة</span> </span>
+</div>
+<div class="flex items-center gap-3">
+<input class="flex-1 accent-emerald-600" data-action="updateWorkoutDuration" id="workoutDurationRange" max="120" min="5" step="5" type="range" value="30"/>
+<span class="w-16 text-center py-1.5 bg-white border border-slate-200 rounded-xl font-extrabold text-sm text-slate-800"><span id="workoutDurationVal">30</span> <span data-i18n="د">د</span> </span>
+</div>
+</div>
+<button class="w-full py-3.5 bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-bold rounded-2xl shadow-md shadow-orange-200 transition flex items-center justify-center gap-2" data-action="addWorkoutSession" type="button">
+<i class="ph-bold ph-plus-circle text-lg"></i> <span data-i18n="تسجيل التمرين">تسجيل التمرين</span> </button>
+</div>
+<div class="space-y-3">
+<h3 class="font-extrabold text-slate-700 text-base px-1" data-i18n="تمارين اليوم المسجلة">تمارين اليوم المسجلة</h3>
+<div class="space-y-2.5" id="loggedWorkoutsContainer"></div>
+</div>
+</section>
+<section class="tab-view hidden space-y-5" id="view-stats">
+<div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-4">
+<div class="flex items-center gap-2.5">
+<div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+<i class="ph-fill ph-calculator text-2xl"></i>
+</div>
+<div>
+<h2 class="font-extrabold text-lg text-slate-800" data-i18n="حاسبة السعرات الذكية">حاسبة السعرات الذكية</h2>
+<p class="text-xs text-slate-500" data-i18n="احسب احتياجك بدقة وحدّث هدفك اليومي">احسب احتياجك بدقة وحدّث هدفك اليومي</p>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="الجنس">الجنس</label>
+<select class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" id="calcGender">
+<option data-i18n="أنثى" value="female">أنثى</option>
+<option data-i18n="ذكر" value="male">ذكر</option>
+</select>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="العمر (سنة)">العمر (سنة)</label>
+<input class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" id="calcAge" type="number" value="25"/>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="الوزن الحالي (كجم)">الوزن الحالي (كجم)</label>
+<input class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" id="calcWeight" type="number" value="65"/>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="الطول (سم)">الطول (سم)</label>
+<input class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" id="calcHeight" type="number" value="165"/>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="النشاط اليومي">النشاط اليومي</label>
+<select class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" id="calcActivity">
+<option data-i18n="خامل" value="1.2">خامل</option>
+<option data-i18n="خفيف" selected="" value="1.375">خفيف</option>
+<option data-i18n="متوسط" value="1.55">متوسط</option>
+<option data-i18n="عالي" value="1.725">عالي</option>
+</select>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="الهدف">الهدف</label>
+<select class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" id="calcGoalType">
+<option data-i18n="نزول وزن (-400)" value="-400">نزول وزن (-400)</option>
+<option data-i18n="ثبات وزن (0)" selected="" value="0">ثبات وزن (0)</option>
+<option data-i18n="زيادة وزن (+350)" value="350">زيادة وزن (+350)</option>
+</select>
+</div>
+</div>
+<button class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-2xl transition" data-action="calculateAndApplyGoals" data-i18n="حفظ وتطبيق الهدف" type="button">
+                        حفظ وتطبيق الهدف
+                    </button>
+<button class="w-full py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs rounded-2xl transition" data-action="openResetModal" data-i18n="تصفير بيانات اليوم" type="button">
+                        تصفير بيانات اليوم
+                    </button>
+</div>
+<div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-2">
+<h3 class="font-extrabold text-base text-slate-800" data-i18n="الحساب والخصوصية">الحساب والخصوصية</h3>
+<p class="text-xs text-slate-500" id="accountStatus"></p>
+<button class="w-full text-start py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700" data-action="openAuth" data-i18n="تسجيل الدخول / إنشاء حساب" id="signInBtn" type="button">تسجيل الدخول / إنشاء حساب</button><button class="w-full text-start py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700" data-action="signOut" data-i18n="تسجيل الخروج" id="signOutBtn" type="button">تسجيل الخروج</button>
+<button class="w-full text-start py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700" data-action="openInfo" data-arg="privacy" data-i18n="سياسة الخصوصية" type="button">سياسة الخصوصية</button><button class="w-full text-start py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700" data-action="openInfo" data-arg="terms" data-i18n="شروط الاستخدام والاشتراك" type="button">شروط الاستخدام والاشتراك</button><button class="w-full text-start py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700" data-action="openInfo" data-arg="health" data-i18n="تنبيه صحي وطريقة الحساب" type="button">تنبيه صحي وطريقة الحساب</button><button class="w-full text-start py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700" data-action="openInfo" data-arg="support" data-i18n="الدعم" type="button">الدعم</button>
+<button class="w-full text-start py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700" data-action="revokeAiConsent" data-i18n="سحب موافقة تحليل الصور" id="revokeBtn" type="button">سحب موافقة تحليل الصور</button>
+<button class="w-full text-start py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 !text-rose-600" data-action="askDeleteData" data-i18n="حذف بياناتي من هذا الجهاز" type="button">حذف بياناتي من هذا الجهاز</button><button class="w-full text-start py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 !text-rose-600" data-action="askDeleteAccount" data-i18n="حذف حسابي نهائياً" id="deleteAccountBtn" type="button">حذف حسابي نهائياً</button></div></section>
+</main>
+<nav class="fixed bottom-0 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-100 px-2 py-2 flex justify-around items-center z-30">
+<button class="flex flex-col items-center gap-1 py-1 px-3 text-emerald-600 font-bold" data-action="switchTab" data-arg="home" type="button">
+<i class="ph-fill ph-house text-xl"></i>
+<span class="text-[11px]" data-i18n="الرئيسية">الرئيسية</span>
+</button>
+<button class="flex flex-col items-center gap-1 py-1 px-3 text-slate-400" data-action="switchTab" data-arg="meals" type="button">
+<i class="ph ph-fork-knife text-xl"></i>
+<span class="text-[11px]" data-i18n="الوجبات">الوجبات</span>
+</button>
+<button class="flex flex-col items-center gap-1 py-1 px-3 text-slate-400" data-action="switchTab" data-arg="activity" type="button">
+<i class="ph ph-sneaker-move text-xl"></i>
+<span class="text-[11px]" data-i18n="النشاط">النشاط</span>
+</button>
+<button class="flex flex-col items-center gap-1 py-1 px-3 text-slate-400" data-action="switchTab" data-arg="stats" type="button">
+<i class="ph ph-target text-xl"></i>
+<span class="text-[11px]" data-i18n="أهدافي">أهدافي</span>
+</button>
+</nav>
+<div class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" id="resetConfirmModal">
+<div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-xl border border-slate-100 space-y-4 text-right">
+<h3 class="font-extrabold text-base text-slate-800" data-i18n="تأكيد تصفير اليوم">تأكيد تصفير اليوم</h3>
+<p class="text-xs text-slate-500" data-i18n="سيتم مسح وجبات وتمارين وأكواب ماء اليوم. الخطوات تأتي من جهازك فلا تُصفَّر.">سيتم مسح وجبات وتمارين وأكواب ماء اليوم. الخطوات تأتي من جهازك فلا تُصفَّر.</p>
+<div class="flex gap-2">
+<button class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold" data-action="closeResetModal" data-i18n="إلغاء" type="button">إلغاء</button>
+<button class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold" data-action="confirmResetDay" data-i18n="تأكيد التصفير" type="button">تأكيد التصفير</button>
+</div>
+</div>
+</div>
+
+<div id="subscriptionModal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-4"><div class="bg-white w-full max-w-sm max-h-[85vh] overflow-y-auto rounded-3xl p-5 shadow-xl space-y-3 text-start"><div class="flex items-center justify-between gap-2"><h3 class="font-extrabold text-lg text-slate-800" id="subscriptionModalTitle" data-i18n="اشتراك التطبيق">اشتراك التطبيق</h3><button type="button" data-action="closeModal" data-arg="subscriptionModal" aria-label="close" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold shrink-0">✕</button></div><p class="text-xs text-slate-500" data-i18n="الاشتراك يفتح تحليل صور الوجبات بالذكاء الاصطناعي (بحد يومي للاستخدام العادل).">الاشتراك يفتح تحليل صور الوجبات بالذكاء الاصطناعي (بحد يومي للاستخدام العادل).</p>
+<div class="grid grid-cols-2 gap-2.5"><button type="button" data-action="selectPlan" data-arg="monthly" id="plan-monthly" class="p-3 rounded-2xl border border-slate-200 bg-white text-start space-y-1"><div class="text-[11px] font-bold text-emerald-700" data-i18n="شهري">شهري</div><div class="text-base font-extrabold text-slate-800" id="price-monthly">—</div></button><button type="button" data-action="selectPlan" data-arg="annual" id="plan-annual" class="p-3 rounded-2xl border border-slate-200 bg-white text-start space-y-1"><div class="text-[11px] font-bold text-emerald-700" data-i18n="سنوي">سنوي</div><div class="text-base font-extrabold text-slate-800" id="price-annual">—</div></button></div>
+<button type="button" data-action="purchase"  id="purchaseBtn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white text-xs font-extrabold" data-i18n="اشترك الآن">اشترك الآن</button><button type="button" data-action="restorePurchases"  id="restoreBtn" class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold" data-i18n="استعادة المشتريات">استعادة المشتريات</button><button type="button" data-action="manageSubscription"  id="manageBtn" class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold" data-i18n="إدارة الاشتراك أو إلغاؤه">إدارة الاشتراك أو إلغاؤه</button>
+<p id="subMsg" class="text-xs font-semibold text-center" aria-live="polite"></p>
+<p class="text-[10px] text-slate-500" data-i18n="يتجدد الاشتراك تلقائياً بنفس السعر والمدة ما لم تلغه قبل 24 ساعة على الأقل من نهاية الفترة الحالية. يُخصم المبلغ من حسابك في المتجر، ويمكنك الإلغاء من إعدادات المتجر.">يتجدد الاشتراك تلقائياً بنفس السعر والمدة ما لم تلغه قبل 24 ساعة على الأقل من نهاية الفترة الحالية. يُخصم المبلغ من حسابك في المتجر، ويمكنك الإلغاء من إعدادات المتجر.</p>
+<div class="flex gap-2"><button type="button" data-action="openInfo" data-arg="privacy"  class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold" data-i18n="سياسة الخصوصية">سياسة الخصوصية</button><button type="button" data-action="openInfo" data-arg="terms"  class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold" data-i18n="شروط الاستخدام والاشتراك">شروط الاستخدام والاشتراك</button></div></div></div><div id="authModal" role="dialog" aria-modal="true" class="fixed inset-0 z-[60] hidden bg-slate-900/50 flex items-center justify-center p-4"><div class="bg-white w-full max-w-sm max-h-[85vh] overflow-y-auto rounded-3xl p-5 shadow-xl space-y-3 text-start"><div class="flex items-center justify-between gap-2"><h3 class="font-extrabold text-lg text-slate-800" data-i18n="تسجيل الدخول">تسجيل الدخول</h3><button type="button" data-action="closeModal" data-arg="authModal" aria-label="close" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold shrink-0">✕</button></div>
+<div id="authEmailStep" class="space-y-3"><p class="text-xs text-slate-500" data-i18n="أدخل بريدك وسنرسل لك رمز دخول. لا تحتاج كلمة مرور.">أدخل بريدك وسنرسل لك رمز دخول. لا تحتاج كلمة مرور.</p><input id="authEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" dir="ltr" data-i18n-ph="البريد الإلكتروني" placeholder="البريد الإلكتروني" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-emerald-500"><button type="button" data-action="sendCode" id="authSend" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white text-xs font-extrabold" data-i18n="أرسل الرمز">أرسل الرمز</button></div>
+<div id="authCodeStep" class="hidden space-y-3"><p id="authSentTo" class="text-xs text-slate-500 break-words"></p><input id="authCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" dir="ltr" data-i18n-ph="رمز التحقق من البريد" placeholder="رمز التحقق من البريد" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-emerald-500 text-center tracking-widest"><button type="button" data-action="verifyCode" id="authVerify" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white text-xs font-extrabold" data-i18n="تأكيد الرمز">تأكيد الرمز</button><button type="button" data-action="resendCode" id="authResend" class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold disabled:opacity-40"></button><button type="button" data-action="changeEmail" class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold disabled:opacity-40" data-i18n="تغيير البريد">تغيير البريد</button></div>
+<p id="authMsg" class="text-xs font-semibold text-center" aria-live="polite"></p></div></div><div id="consentModal" role="dialog" aria-modal="true" class="fixed inset-0 z-[55] hidden bg-slate-900/50 flex items-center justify-center p-4"><div class="bg-white w-full max-w-sm max-h-[85vh] overflow-y-auto rounded-3xl p-5 shadow-xl space-y-3 text-start"><div class="flex items-center justify-between gap-2"><h3 class="font-extrabold text-lg text-slate-800" id="consentModalTitle" data-i18n="قبل إرسال صورتك">قبل إرسال صورتك</h3><button type="button" data-action="closeModal" data-arg="consentModal" aria-label="close" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold shrink-0">✕</button></div><p id="consentText" class="text-xs text-slate-600 leading-6"></p><button type="button" data-action="openInfo" data-arg="privacy"  class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold" data-i18n="سياسة الخصوصية">سياسة الخصوصية</button><button type="button" data-action="acceptConsent"   class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white text-xs font-extrabold" data-i18n="أوافق وأرسل الصورة">أوافق وأرسل الصورة</button><button type="button" data-action="closeModal" data-arg="consentModal"  class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold" data-i18n="إلغاء">إلغاء</button></div></div><div id="infoModal" role="dialog" aria-modal="true" class="fixed inset-0 z-[70] hidden bg-slate-900/50 flex items-center justify-center p-4"><div class="bg-white w-full max-w-sm max-h-[85vh] overflow-y-auto rounded-3xl p-5 shadow-xl space-y-3 text-start"><div class="flex items-center justify-between gap-2"><h3 class="font-extrabold text-lg text-slate-800" id="infoModalTitle" data-i18n="معلومات">معلومات</h3><button type="button" data-action="closeModal" data-arg="infoModal" aria-label="close" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold shrink-0">✕</button></div><div id="infoBody" class="text-xs text-slate-600 leading-6 space-y-2"></div></div></div><div id="confirmModal" role="dialog" aria-modal="true" class="fixed inset-0 z-[60] hidden bg-slate-900/50 flex items-center justify-center p-4"><div class="bg-white w-full max-w-sm max-h-[85vh] overflow-y-auto rounded-3xl p-5 shadow-xl space-y-3 text-start"><div class="flex items-center justify-between gap-2"><h3 class="font-extrabold text-lg text-slate-800" id="confirmModalTitle" data-i18n="تأكيد الحذف">تأكيد الحذف</h3><button type="button" data-action="closeModal" data-arg="confirmModal" aria-label="close" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold shrink-0">✕</button></div><p id="confirmText" class="text-xs text-slate-600" aria-live="polite"></p><button type="button" data-action="runConfirm"  id="confirmBtn" class="w-full py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold" data-i18n="تأكيد الحذف">تأكيد الحذف</button><button type="button" data-action="closeModal" data-arg="confirmModal"  class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold" data-i18n="إلغاء">إلغاء</button></div></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
